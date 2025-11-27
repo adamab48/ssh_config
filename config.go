@@ -744,6 +744,14 @@ func NewInclude(directives []string, hasEquals bool, pos Position, comment strin
 	matches = removeDups(matches)
 	inc.matches = matches
 	for i := range matches {
+		// Skip directories - only process regular files
+		info, err := os.Stat(matches[i])
+		if err != nil {
+			return nil, err
+		}
+		if info.IsDir() {
+			continue
+		}
 		config, err := parseWithDepth(matches[i], depth)
 		if err != nil {
 			return nil, err
